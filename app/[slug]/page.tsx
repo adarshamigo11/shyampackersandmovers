@@ -11,7 +11,7 @@ import JsonLd from "@/components/JsonLd";
 import SectionHeading from "@/components/SectionHeading";
 import TruckRoad from "@/components/TruckRoad";
 import Icon from "@/components/Icon";
-import { allPages, areaPages, getPage, servicePages, steps } from "@/lib/content";
+import { allPages, getPage, kindMeta, servicePages, steps } from "@/lib/content";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/schema";
 import { site, waHref } from "@/lib/site";
 
@@ -47,10 +47,13 @@ export default function Page({ params }: { params: { slug: string } }) {
   const p = getPage(params.slug);
   if (!p) notFound();
 
-  const parent = p.kind === "service" ? "Services" : "Areas We Serve";
-  const parentPath = p.kind === "service" ? "/#services" : "/#areas";
-  const related = (p.kind === "service" ? servicePages : areaPages).filter((x) => x.slug !== p.slug);
-  const otherGroup = p.kind === "service" ? areaPages.slice(0, 4) : servicePages.slice(0, 4);
+  const meta = kindMeta[p.kind];
+  const parent = meta.label;
+  const parentPath = meta.path;
+  // Silo internal linking: link same-kind siblings first, then a cross-group cluster.
+  const related = allPages.filter((x) => x.kind === p.kind && x.slug !== p.slug).slice(0, 12);
+  const otherGroup =
+    p.kind === "service" ? allPages.filter((x) => x.kind === "area").slice(0, 4) : servicePages.slice(0, 4);
 
   return (
     <>
@@ -75,6 +78,14 @@ export default function Page({ params }: { params: { slug: string } }) {
               <p key={t}>{t}</p>
             ))}
           </div>
+
+          {/* AEO/GEO direct-answer block: concise, self-contained, easy for AI and featured snippets to lift */}
+          {p.answer && (
+            <div className="mt-5 max-w-3xl rounded-2xl border border-gold/40 bg-white/[0.06] p-5 shadow-[0_0_30px_rgba(255,200,61,0.08)]">
+              <p className="text-xs font-black uppercase tracking-wider text-gold">Quick Answer</p>
+              <p className="mt-1.5 text-base text-white/90">{p.answer}</p>
+            </div>
+          )}
 
           {/* SEO-optimised hero image for the service/area page */}
           <div className="mt-8 overflow-hidden rounded-2xl border border-gold/30 shadow-[0_0_40px_rgba(255,200,61,0.15)]">
@@ -199,6 +210,7 @@ export default function Page({ params }: { params: { slug: string } }) {
           serviceSchema(p),
           breadcrumbSchema([
             { name: "Home", path: "/" },
+            { name: parent, path: parentPath },
             { name: p.label, path: `/${p.slug}` },
           ]),
           faqSchema(p.faqs),

@@ -5,7 +5,7 @@ export type IconKey = "home" | "building" | "package" | "truck" | "route" | "bus
 
 export type PageDef = {
   slug: string;
-  kind: "service" | "area";
+  kind: "service" | "area" | "vehicle" | "route" | "pickup";
   /** Anchor text used in nav/footer/related links (matches the search phrase). */
   label: string;
   title: string; // <title>
@@ -20,6 +20,21 @@ export type PageDef = {
   highlights: { title: string; text: string }[];
   faqs: Faq[];
   keywords: string[];
+  /** Concise, self-contained direct answer near the top of a page (AI/featured-snippet friendly). */
+  answer?: string;
+  /** Geographic area this page targets, used for accurate Service schema. */
+  areaServed?: string;
+  /** Structured service category for schema.org Service.serviceType. */
+  serviceType?: string;
+};
+
+/** Breadcrumb parent + hub path per page kind (drives silo internal linking). */
+export const kindMeta: Record<PageDef["kind"], { label: string; path: string }> = {
+  service: { label: "Services", path: "/#services" },
+  area: { label: "Locations", path: "/locations" },
+  pickup: { label: "Door-to-Door Pickup", path: "/locations" },
+  vehicle: { label: "Vehicles on Rent", path: "/vehicles" },
+  route: { label: "Intercity Routes", path: "/routes" },
 };
 
 /* ---------- Common FAQs ---------- */
@@ -548,6 +563,156 @@ const services: PageDef[] = [
   },
 ];
 
+/* ---------- Vehicle pages (8–22 ft + body types) ---------- */
+const vehicleList: {
+  size: string; name: string; slug: string; payload: string; capacity: string;
+  ideal: string; body: string; image: string;
+}[] = [
+  { size: "8 ft", name: "8 Feet Mini Tempo Pickup", slug: "8-feet-mini-tempo-truck-on-rent-in-sagar", payload: "300–500 kg", capacity: "40–50 cft", ideal: "small loads, single rooms, two-wheelers and quick local shifting", body: "Open or covered mini body", image: "/images/house-shifting-loading.jpg" },
+  { size: "10 ft", name: "10 Feet Tempo Truck", slug: "10-feet-truck-on-rent-in-sagar", payload: "700 kg – 1 ton", capacity: "about 70 cft", ideal: "1BHK moves and small shop loads", body: "Covered tempo body", image: "/images/express-packers-movers-india.jpg" },
+  { size: "12 ft", name: "12 Feet Truck", slug: "12-feet-truck-on-rent-in-sagar", payload: "1–1.5 ton", capacity: "about 110 cft", ideal: "1–2BHK house shifting", body: "Open or closed body", image: "/images/house-shifting-professional.jpg" },
+  { size: "14 ft", name: "14 Feet Truck", slug: "14-feet-truck-on-rent-in-sagar", payload: "1.5–2 ton", capacity: "about 140 cft", ideal: "2BHK homes and small office relocation", body: "Open or closed body", image: "/images/stress-free-relocation.jpg" },
+  { size: "17 ft", name: "17 Feet Truck", slug: "17-feet-truck-on-rent-in-sagar", payload: "2–2.5 ton", capacity: "about 180 cft", ideal: "2–3BHK houses and medium commercial loads", body: "Open or closed body", image: "/images/packers-movers-local-area.jpg" },
+  { size: "20 ft", name: "20 Feet Truck", slug: "20-feet-truck-on-rent-in-sagar", payload: "about 3 ton", capacity: "about 230 cft", ideal: "3BHK homes and full office shifting", body: "Available as open or closed body", image: "/images/domestic-relocation-service-india.jpg" },
+  { size: "22 ft", name: "22 Feet Truck", slug: "22-feet-truck-on-rent-in-sagar", payload: "4–5 ton", capacity: "about 280 cft", ideal: "large 3–4BHK houses and bulk commercial goods", body: "Closed container for long routes", image: "/images/international-moving-services.jpg" },
+  { size: "Open body", name: "Open Body Truck (Khula Tempo)", slug: "open-body-truck-rental-in-sagar", payload: "1–5 ton, by size", capacity: "varies by length", ideal: "bulky furniture, machinery, pipes and material loaded from the top or sides", body: "Open body — easy side and top loading", image: "/images/office-commercial-moving.jpg" },
+  { size: "Closed body", name: "Closed Body Container Truck", slug: "closed-body-container-truck-rental-in-sagar", payload: "1–5 ton, by size", capacity: "sealed box body", ideal: "electronics, finished furniture and long-distance loads needing weather and theft protection", body: "Fully enclosed/boxed body", image: "/images/planning-moving-service.jpg" },
+];
+
+const vehicles: PageDef[] = vehicleList.map((v) => ({
+  slug: v.slug,
+  kind: "vehicle",
+  label: `${v.size} Truck Rental in Sagar`,
+  title: `${v.name} on Rent in Sagar | ${v.payload} – Shyam Packers`,
+  h1: `${v.name} on Rent in Sagar`,
+  description: `Rent a ${v.name.toLowerCase()} in Sagar for house shifting and goods transport. ${v.ideal[0].toUpperCase() + v.ideal.slice(1)}. Door-to-door, trained loaders, clear price. Call ${site.phones[0].display}.`,
+  icon: "truck",
+  image: v.image,
+  imageAlt: `${v.name} on rent in Sagar by Shyam Packers and Movers – ${v.body.toLowerCase()} for house shifting and goods transport`,
+  answer: `We rent ${v.name} in Sagar for loads up to about ${v.payload} (${v.capacity}), ideal for ${v.ideal}. Dedicated or shared, local and intercity. Call ${site.phones[0].display} for a quote.`,
+  serviceType: "GoodsTransport",
+  areaServed: "Sagar, Madhya Pradesh, India",
+  intro: [
+    `Need a ${v.name.toLowerCase()} on rent in Sagar? ${site.name} provides ${v.body.toLowerCase()} vehicles for house shifting, shop relocation and goods transport — both local runs and long-distance moves. This size is ideal for ${v.ideal}.`,
+    `It handles loads of roughly ${v.payload} (about ${v.capacity}). Tell us what and where you are moving and we confirm the right vehicle and a clear price before loading, with optional packing and loading staff.`,
+  ],
+  highlights: [
+    { title: "Load capacity", text: `Roughly ${v.payload}, about ${v.capacity}.` },
+    { title: "Best for", text: `Ideal for ${v.ideal}.` },
+    { title: "Body type", text: `${v.body}.` },
+    { title: "Local & intercity", text: "Within Sagar, nearby towns and long routes across India." },
+    { title: "Loading staff", text: "Add trained loaders for packing, loading and unloading on request." },
+    { title: "Clear pricing", text: "Dedicated or shared options; price confirmed before the vehicle leaves." },
+  ],
+  faqs: [
+    { q: `How much does a ${v.name.toLowerCase()} on rent cost in Sagar?`, a: `It depends on distance, load volume and whether you need packing or loading staff. Call ${site.phones[0].display} for a quick quote for this ${v.body.toLowerCase()}.` },
+    { q: `Can I use a ${v.size.toLowerCase()} truck for house shifting?`, a: `Yes — it suits ${v.ideal}. We can add packing material and loading staff together with the vehicle.` },
+    ...commonFaqs(`${v.name.toLowerCase()} rental in Sagar`),
+  ],
+  keywords: [`${v.size.toLowerCase()} truck on rent in sagar`, `${v.size.toLowerCase()} tempo sagar`, `truck rental in sagar`, `${v.name.toLowerCase()} sagar`],
+}));
+
+/* ---------- Intercity route pages ---------- */
+const routeList: { city: string; slug: string; km: string; hrs: string; image: string }[] = [
+  { city: "Bhopal", slug: "bhopal", km: "180 km", hrs: "3–4 hours", image: "/images/domestic-relocation-service-india.jpg" },
+  { city: "Indore", slug: "indore", km: "330 km", hrs: "6–7 hours", image: "/images/express-packers-movers-india.jpg" },
+  { city: "Jabalpur", slug: "jabalpur", km: "260 km", hrs: "5–6 hours", image: "/images/stress-free-relocation.jpg" },
+  { city: "Gwalior", slug: "gwalior", km: "350 km", hrs: "6–7 hours", image: "/images/house-shifting-professional.jpg" },
+  { city: "Nagpur", slug: "nagpur", km: "350 km", hrs: "7–8 hours", image: "/images/international-moving-services.jpg" },
+  { city: "Delhi", slug: "delhi", km: "700 km", hrs: "12–14 hours", image: "/images/planning-moving-service.jpg" },
+  { city: "Mumbai", slug: "mumbai", km: "850 km", hrs: "15–16 hours", image: "/images/house-shifting-loading.jpg" },
+  { city: "Ahmedabad", slug: "ahmedabad", km: "800 km", hrs: "14–15 hours", image: "/images/office-commercial-moving.jpg" },
+  // ---- Phase 2B: expanded metro routes ----
+  { city: "Bangalore", slug: "bangalore", km: "1150 km", hrs: "20–22 hours", image: "/images/international-moving-services.jpg" },
+  { city: "Hyderabad", slug: "hyderabad", km: "700 km", hrs: "13–14 hours", image: "/images/domestic-relocation-service-india.jpg" },
+  { city: "Pune", slug: "pune", km: "800 km", hrs: "15–16 hours", image: "/images/express-packers-movers-india.jpg" },
+  { city: "Surat", slug: "surat", km: "700 km", hrs: "13–14 hours", image: "/images/stress-free-relocation.jpg" },
+  { city: "Vadodara", slug: "vadodara", km: "650 km", hrs: "12–13 hours", image: "/images/house-shifting-professional.jpg" },
+  { city: "Kolkata", slug: "kolkata", km: "1300 km", hrs: "22–24 hours", image: "/images/planning-moving-service.jpg" },
+  { city: "Lucknow", slug: "lucknow", km: "600 km", hrs: "11–12 hours", image: "/images/house-shifting-loading.jpg" },
+  { city: "Kanpur", slug: "kanpur", km: "500 km", hrs: "9–10 hours", image: "/images/packers-movers-local-area.jpg" },
+];
+
+const routes: PageDef[] = routeList.map((r) => ({
+  slug: `packers-and-movers-sagar-to-${r.slug}`,
+  kind: "route",
+  label: `Sagar to ${r.city}`,
+  title: `Sagar to ${r.city} Packers and Movers | Transport – Shyam`,
+  h1: `Packers and Movers from Sagar to ${r.city}`,
+  description: `House and goods transport from Sagar to ${r.city} (around ${r.km}) – packing, loading, dedicated or shared truck, door-to-door delivery. Shyam Packers and Movers: ${site.phones[0].display}.`,
+  icon: "route",
+  image: r.image,
+  imageAlt: `Shyam Packers and Movers service from Sagar to ${r.city} – safe packing, loading and door-to-door goods transport`,
+  answer: `We run door-to-door moving from Sagar to ${r.city}, around ${r.km} (roughly ${r.hrs} by road). Packing and loading included, with dedicated or shared trucks. Call ${site.phones[0].display} for a quote.`,
+  serviceType: "MovingService",
+  areaServed: `${r.city}, India`,
+  intro: [
+    `Moving from Sagar to ${r.city}? ${site.name} handles the full route — packing your goods, loading, transport and door-step unloading in ${r.city}. The distance is around ${r.km}, roughly ${r.hrs} by road.`,
+    `Choose a dedicated truck for privacy and faster delivery, or share space to save cost on smaller loads. We confirm the vehicle, price and timeline before we start.`,
+  ],
+  highlights: [
+    { title: "Door-to-door", text: `Pickup anywhere in Sagar, delivery across ${r.city}.` },
+    { title: "Approx distance", text: `Around ${r.km}, about ${r.hrs} on the road.` },
+    { title: "Packing included", text: "Cartons, wrapping and cushioning suited to a long journey." },
+    { title: "Right vehicle", text: "From part loads to full 20–22 ft trucks, matched to your goods." },
+    { title: "Tracked handover", text: "One point of contact and updates during transit." },
+    { title: "Clear quote", text: "Price set on distance and volume before loading." },
+  ],
+  faqs: [
+    { q: `How long does a move from Sagar to ${r.city} take?`, a: `Transit is typically about ${r.hrs} on the road; total time with packing and delivery depends on your load. We give a timeline before booking.` },
+    { q: `Do you offer Sagar to ${r.city} truck booking for a part load?`, a: `Yes — dedicated and shared options are available on this route. Call ${site.phones[0].display} with your load size for a quote.` },
+    ...commonFaqs(`moving from Sagar to ${r.city}`),
+  ],
+  keywords: [`packers and movers sagar to ${r.slug}`, `sagar to ${r.slug} transport`, `sagar to ${r.slug} goods transport`, `truck on rent sagar to ${r.slug}`],
+}));
+
+/* ---------- Door-to-door pickup pages (Sagar belt towns) ---------- */
+const pickupList: { town: string; slug: string; km: string; note: string; image: string }[] = [
+  { town: "Makronia", slug: "makronia", km: "right next to Sagar", note: "Makronia is where our office is located, so same-day door-to-door pickup is usually easy to arrange.", image: "/images/packers-movers-local-area.jpg" },
+  { town: "Bina", slug: "bina", km: "around 65 km", note: "We serve Bina and the Bina-Etawa rail-junction area for homes, shops and goods.", image: "/images/house-shifting-professional.jpg" },
+  { town: "Damoh", slug: "damoh", km: "around 100 km", note: "We run regular door-to-door moves between Sagar and Damoh for households and businesses.", image: "/images/planning-moving-service.jpg" },
+  { town: "Khurai", slug: "khurai", km: "around 35 km", note: "Khurai is close to Sagar, so pickups here are quick and scheduling is flexible.", image: "/images/packers-movers-local-area.jpg" },
+  { town: "Rehli", slug: "rehli", km: "around 60 km", note: "We cover Rehli for house and shop shifting with full packing and loading.", image: "/images/house-shifting-professional.jpg" },
+  { town: "Rajakhedi", slug: "rajakhedi", km: "around 30 km", note: "Rajakhedi is on the Sagar–Bhopal side, a locality we serve regularly.", image: "/images/planning-moving-service.jpg" },
+  { town: "Garhakota", slug: "garhakota", km: "around 80 km", note: "We handle door-to-door shifting to and from Garhakota, including furniture and household goods.", image: "/images/packers-movers-local-area.jpg" },
+  { town: "Shahgarh", slug: "shahgarh", km: "around 120 km", note: "We serve Shahgarh for local moves and onward transport toward Sagar and other cities.", image: "/images/house-shifting-professional.jpg" },
+  { town: "Budhni", slug: "budhni", km: "around 120 km", note: "We regularly run Sagar–Budhni door-to-door moves for homes, shops and goods.", image: "/images/planning-moving-service.jpg" },
+  { town: "Bandhavgarh", slug: "bandhavgarh", km: "around 200 km", note: "We cover the Bandhavgarh–Katni belt for household relocation and goods transport.", image: "/images/packers-movers-local-area.jpg" },
+];
+
+const pickups: PageDef[] = pickupList.map((t) => ({
+  slug: `door-to-door-pickup-in-${t.slug}`,
+  kind: "pickup",
+  label: `Door-to-Door Pickup in ${t.town}`,
+  title: `Door to Door Packers and Movers in ${t.town} | Pickup & Delivery – Shyam`,
+  h1: `Door-to-Door Pickup and Delivery in ${t.town}`,
+  description: `Door-to-door packers and movers in ${t.town} near Sagar – we pick up from your address, pack, transport and deliver to your new doorstep. Shyam Packers and Movers, Makronia: ${site.phones[0].display}.`,
+  icon: "pin",
+  image: t.image,
+  imageAlt: `Door to door packers and movers service in ${t.town} near Sagar by Shyam Packers and Movers – pickup, packing, transport and delivery`,
+  answer: `Yes — we offer door-to-door pickup and delivery in ${t.town}, ${t.km} from our Makronia base. We collect from your address and deliver to your new doorstep. Call ${site.phones[0].display}.`,
+  serviceType: "MovingService",
+  areaServed: `${t.town}, Madhya Pradesh`,
+  intro: [
+    `Looking for door-to-door packers and movers in ${t.town}? ${site.name} picks up directly from your home or shop in ${t.town}, packs and loads your goods, and delivers to your new address — you never have to bring anything to a pickup point.`,
+    `${t.note} Every move includes on-site packing, careful loading and door-step unloading, with a clear quote confirmed before we start.`,
+  ],
+  highlights: [
+    { title: "True door-to-door", text: `We come to your address in ${t.town} for pickup and deliver to your destination door.` },
+    { title: "Packing & loading", text: "On-site packing with proper material and trained loaders." },
+    { title: "Local + long route", text: "Shifting within the town, to Sagar, or onward to other cities." },
+    { title: "Near our base", text: `${t.town} is ${t.km} from Makronia, so scheduling stays easy.` },
+    { title: "Any load size", text: "A few cartons to a full house or shop stock." },
+    { title: "Clear quote", text: "Cost confirmed on the call before we start." },
+  ],
+  faqs: [
+    { q: `Do you pick up from my house in ${t.town}?`, a: `Yes. Our team comes to your address in ${t.town} for packing, loading and pickup, and delivers to your new door.` },
+    { q: `Can you move goods from ${t.town} to other cities?`, a: `Yes — ${t.town} to Sagar, and on to Bhopal, Indore and all-India routes. Call us with your destination for a quote.` },
+    ...commonFaqs(`door-to-door movers in ${t.town}`),
+  ],
+  keywords: [`door to door packers and movers ${t.slug}`, `packers and movers ${t.slug}`, `house shifting ${t.slug}`, `movers in ${t.slug} near sagar`],
+}));
+
 /* ---------- Area pages ---------- */
 type AreaKind = "local" | "nearby" | "route";
 const areaList: { name: string; slug: string; kind: AreaKind; note: string }[] = [
@@ -557,8 +722,29 @@ const areaList: { name: string; slug: string; kind: AreaKind; note: string }[] =
   { name: "Khurai", slug: "khurai", kind: "nearby", note: "We serve Khurai for house shifting, shop shifting and goods transport." },
   { name: "Rehli", slug: "rehli", kind: "nearby", note: "We cover Rehli for local shifting and moves to and from Sagar." },
   { name: "Damoh", slug: "damoh", kind: "nearby", note: "We run regular goods and household transport between Sagar and Damoh." },
+  { name: "Garhakota", slug: "garhakota", kind: "nearby", note: "We cover Garhakota for house and shop shifting, plus goods transport to and from Sagar." },
+  { name: "Shahgarh", slug: "shahgarh", kind: "nearby", note: "We serve Shahgarh for local shifting and moves toward Sagar and other cities." },
+  { name: "Rahatgarh", slug: "rahatgarh", kind: "nearby", note: "We handle packers and movers jobs in Rahatgarh, including furniture and household transport." },
+  { name: "Budhni", slug: "budhni", kind: "nearby", note: "We regularly run Sagar–Budhni moves for homes, shops and goods." },
+  { name: "Banda", slug: "banda", kind: "nearby", note: "We cover Banda near Sagar for local shifting, packing and goods transport." },
   { name: "Bhopal", slug: "bhopal", kind: "route", note: "Sagar–Bhopal is one of our key routes for house shifting, office relocation and goods transport." },
   { name: "Vidisha", slug: "vidisha", kind: "route", note: "We handle household and commercial moves between Sagar and Vidisha." },
+  // ---- Phase 2B: wider Madhya Pradesh district coverage (unique local detail per city) ----
+  { name: "Ashoknagar", slug: "ashoknagar", kind: "nearby", note: "Ashoknagar sits just west of Sagar on the way to Gwalior, so we run shifts there often — including the City of Columns area and nearby colonies." },
+  { name: "Raisen", slug: "raisen", kind: "nearby", note: "Raisen lies between Sagar and Bhopal on NH-46, a route we cover for house and shop shifting in and around the town centre and Sadarpur side." },
+  { name: "Indore", slug: "indore", kind: "nearby", note: "We handle moves to and from Indore — Vijay Nagar, MG Road, Rajwada and the super-corridor colonies — for families, students and business relocation." },
+  { name: "Ujjain", slug: "ujjain", kind: "nearby", note: "For Ujjain we cover Mahakal-road, Gopal Mandir and the new-extension areas for household and goods shifting, including Ujjain–Sagar moves." },
+  { name: "Gwalior", slug: "gwalior", kind: "nearby", note: "Gwalior moves we handle include Thatipur, City Centre, Morar and the industrial areas, plus full and part goods transport on the Sagar–Gwalior route." },
+  { name: "Morena", slug: "morena", kind: "nearby", note: "Morena, on the Chambal side toward Gwalior, is served for home and shop shifting and dedicated or shared truck loads from Sagar." },
+  { name: "Shivpuri", slug: "shivpuri", kind: "nearby", note: "We run Sagar–Shivpuri moves for households and businesses around the Scindia city centre, Khandari and Madhav-side localities." },
+  { name: "Jabalpur", slug: "jabalpur", kind: "nearby", note: "Jabalpur is a regular route for us — Vishalaksha, Napier, Pondchatter and Bhawarpur — for home relocation and goods transport." },
+  { name: "Katni", slug: "katni", kind: "nearby", note: "Katni, a rail junction near Bandhavgarh, is served for household shifting and cargo both within the town and to Sagar." },
+  { name: "Narsinghpur", slug: "narsinghpur", kind: "nearby", note: "We cover Narsinghpur town and the nearby belt on the Sagar–Jabalpur corridor for packing, transport and door-to-door delivery." },
+  { name: "Chhindwara", slug: "chhindwara", kind: "nearby", note: "Chhindwara moves we support include the Pandhurna road, bus-stand area and Satpura-side localities for homes and goods." },
+  { name: "Itarsi", slug: "itarsi", kind: "nearby", note: "Itarsi, the junction town near Hoshangabad, sits on our Sagar–Bhopal route for household and commercial transport." },
+  { name: "Panna", slug: "panna", kind: "nearby", note: "We serve Panna for local shifting and goods transport, connecting it to Sagar and onward routes across Madhya Pradesh." },
+  { name: "Chhatarpur", slug: "chhatarpur", kind: "nearby", note: "Chhatarpur, the Khajuraho gateway, is served by us for household moves and goods transport toward Sagar and Bhopal." },
+  { name: "Betul", slug: "betul", kind: "nearby", note: "Betul in south-central MP is covered for intercity relocation and goods transport on the Sagar–Betul corridor." },
 ];
 
 const areas: PageDef[] = areaList.map((a) => {
@@ -607,7 +793,10 @@ const areas: PageDef[] = areaList.map((a) => {
 
 export const servicePages = services;
 export const areaPages = areas;
-export const allPages: PageDef[] = [...services, ...areas];
+export const vehiclePages = vehicles;
+export const routePages = routes;
+export const pickupPages = pickups;
+export const allPages: PageDef[] = [...services, ...areas, ...vehicles, ...routes, ...pickups];
 export const getPage = (slug: string) => allPages.find((p) => p.slug === slug);
 
 export const homeFaqs: Faq[] = [

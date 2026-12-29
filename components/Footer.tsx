@@ -7,7 +7,7 @@ import { areaPages, servicePages } from "@/lib/content";
 export default function Footer() {
   return (
     <footer className="border-t border-gold/20 bg-space-900/95 text-white/80">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2 lg:grid-cols-5">
         <div className="md:col-span-1">
           <Logo size={48} />
           <p className="gold-text mt-3 text-sm font-bold tracking-wide">{site.tagline}</p>
@@ -60,6 +60,17 @@ export default function Footer() {
                 <Link href={`/${p.slug}`} className="hover:text-gold">{p.label}</Link>
               </li>
             ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Explore">
+          <p className="font-bold text-white">Explore</p>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            <li><Link href="/locations" className="hover:text-gold">All Locations</Link></li>
+            <li><Link href="/vehicles" className="hover:text-gold">Trucks on Rent</Link></li>
+            <li><Link href="/routes" className="hover:text-gold">Intercity Routes</Link></li>
+            <li><Link href="/about" className="hover:text-gold">About Us</Link></li>
+            <li><Link href="/contact" className="hover:text-gold">Contact</Link></li>
           </ul>
         </nav>
       </div>

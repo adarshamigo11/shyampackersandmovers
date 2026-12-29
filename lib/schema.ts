@@ -1,7 +1,7 @@
 import { site, fullAddress } from "./site";
 import { servicePages, type Faq, type PageDef } from "./content";
 
-const areaNames = ["Sagar", "Makronia", "Rajakhedi", "Bina", "Khurai", "Rehli", "Damoh", "Bhopal", "Vidisha"];
+const areaNames = ["Sagar", "Makronia", "Rajakhedi", "Bina", "Khurai", "Rehli", "Damoh", "Garhakota", "Shahgarh", "Rahatgarh", "Budhni", "Banda", "Bhopal", "Vidisha", "Ashoknagar", "Raisen", "Indore", "Ujjain", "Gwalior", "Morena", "Shivpuri", "Jabalpur", "Katni", "Narsinghpur", "Chhindwara", "Itarsi", "Panna", "Chhatarpur", "Betul"];
 const bizId = `${site.url}/#business`;
 
 /** LocalBusiness / MovingCompany — injected on every page (NAP, geo, hours, radius). */
@@ -115,18 +115,22 @@ export function faqSchema(faqs: Faq[]) {
 }
 
 export function serviceSchema(p: PageDef) {
+  const stype = p.serviceType ?? (p.kind === "service" || p.kind === "route" || p.kind === "pickup" ? "MovingService" : "GoodsTransport");
+  const area =
+    p.areaServed ??
+    (p.kind === "area" ? p.h1.replace("Packers and Movers in ", "") : "Sagar, Madhya Pradesh, India");
   return {
     "@context": "https://schema.org",
     "@type": "Service",
-    serviceType: p.kind === "service" ? "MovingService" : "TransportService",
+    serviceType: stype,
     name: p.h1,
     description: p.description,
     url: `${site.url}/${p.slug}`,
     provider: { "@id": bizId },
-    areaServed: p.kind === "area" ? p.h1.replace("Packers and Movers in ", "") : "Sagar, Madhya Pradesh, India",
+    areaServed: { "@type": "Place", name: area },
     availableChannel: {
       "@type": "ServiceChannel",
-      serviceType: p.kind === "service" ? "MovingService" : "TransportService",
+      serviceType: stype,
       serviceUrl: `${site.url}/${p.slug}`,
     },
   };

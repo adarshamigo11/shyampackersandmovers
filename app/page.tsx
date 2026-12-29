@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import Hero from "@/components/Hero";
 import SectionHeading from "@/components/SectionHeading";
 import ServiceCards, { AreaChips } from "@/components/ServiceCards";
@@ -7,7 +8,7 @@ import FaqList from "@/components/Faq";
 import Reviews from "@/components/Reviews";
 import JsonLd from "@/components/JsonLd";
 import { HandCoins, MapPinned, ShieldCheck, Users } from "lucide-react";
-import { areaPages, homeFaqs, servicePages, steps } from "@/lib/content";
+import { areaPages, homeFaqs, routePages, servicePages, steps, vehiclePages } from "@/lib/content";
 import { faqSchema, siteNavSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
@@ -33,6 +34,23 @@ export default function Home() {
           />
           <ServiceCards pages={servicePages} />
           <CallPrompt heading="Need a mover or truck today?" sub="Tell us your route and load — we quote on the call." />
+        </div>
+      </section>
+
+      <section id="vehicles" aria-labelledby="vehicles-title" className="px-4 py-14">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading
+            eyebrow="Trucks on Rent"
+            id="vehicles-title"
+            title="Rent the Right Truck in Sagar (8 ft to 22 ft)"
+            sub="From a mini tempo to a 22 ft container — open-body and closed-body vehicles for any load size."
+          />
+          <ServiceCards pages={vehiclePages.slice(0, 6)} cta="View vehicle" />
+          <div className="mt-6 text-center">
+            <Link href="/vehicles" className="inline-flex items-center gap-1 font-bold text-gold hover:underline">
+              View all vehicles &amp; sizes →
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -105,6 +123,12 @@ export default function Home() {
           />
           <AreaChips pages={areaPages} />
 
+          <div className="mt-6 text-center">
+            <Link href="/locations" className="inline-flex items-center gap-1 font-bold text-gold hover:underline">
+              View all locations &amp; door-to-door pickup areas →
+            </Link>
+          </div>
+
           {/* Visual banner for areas served section */}
           <div className="mt-8 overflow-hidden rounded-2xl border border-gold/30 shadow-[0_0_40px_rgba(255,200,61,0.12)]">
             <Image
@@ -115,6 +139,23 @@ export default function Home() {
               sizes="(min-width:1024px) 1200px, 100vw"
               className="h-auto w-full object-cover"
             />
+          </div>
+        </div>
+      </section>
+
+      <section id="routes" aria-labelledby="routes-title" className="px-4 py-14">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading
+            eyebrow="Intercity Moving"
+            id="routes-title"
+            title="Packers and Movers Routes from Sagar"
+            sub="Door-to-door shifting from Sagar to Bhopal, Indore, Jabalpur, Delhi, Mumbai and beyond."
+          />
+          <ServiceCards pages={routePages.slice(0, 6)} cta="View route" />
+          <div className="mt-6 text-center">
+            <Link href="/routes" className="inline-flex items-center gap-1 font-bold text-gold hover:underline">
+              View all routes →
+            </Link>
           </div>
         </div>
       </section>
