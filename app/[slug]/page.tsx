@@ -11,7 +11,7 @@ import JsonLd from "@/components/JsonLd";
 import SectionHeading from "@/components/SectionHeading";
 import TruckRoad from "@/components/TruckRoad";
 import Icon from "@/components/Icon";
-import { allPages, getPage, kindMeta, servicePages, steps } from "@/lib/content";
+import { allPages, getPage, kindMeta, servicePages, steps, stepsHi } from "@/lib/content";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/schema";
 import { site, waHref } from "@/lib/site";
 
@@ -25,18 +25,23 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const p = getPage(params.slug);
   if (!p) return {};
   const url = `/${p.slug}`;
+  const isHi = p.lang === "hi";
   return {
     title: { absolute: p.title },
     description: p.description,
     keywords: p.keywords,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      // Signal the page language to search engines (Hindi + an x-default to the canonical).
+      languages: isHi ? { "hi": url, "x-default": url } : undefined,
+    },
     openGraph: {
       type: "website",
       url,
       title: p.title,
       description: p.description,
       siteName: site.name,
-      locale: "en_IN",
+      locale: isHi ? "hi_IN" : "en_IN",
       images: [{ url: p.image, width: 1536, height: 1024, alt: p.imageAlt }],
     },
     twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [p.image] },
@@ -47,6 +52,7 @@ export default function Page({ params }: { params: { slug: string } }) {
   const p = getPage(params.slug);
   if (!p) notFound();
 
+  const isHi = p.lang === "hi";
   const meta = kindMeta[p.kind];
   const parent = meta.label;
   const parentPath = meta.path;
@@ -54,6 +60,50 @@ export default function Page({ params }: { params: { slug: string } }) {
   const related = allPages.filter((x) => x.kind === p.kind && x.slug !== p.slug).slice(0, 12);
   const otherGroup =
     p.kind === "service" ? allPages.filter((x) => x.kind === "area").slice(0, 4) : servicePages.slice(0, 4);
+  const processSteps = isHi ? stepsHi : steps;
+
+  // Localised UI chrome so Hindi pages read fully in Devanagari while English stays unchanged.
+  const t = isHi
+    ? {
+        quickAnswer: "सीधा जवाब",
+        subtitle: `${site.name} · मकरौनी, सागर`,
+        whatYouGet: "आपको क्या मिलेगा",
+        whyChoose: `${p.label} – श्याम से क्यों कराएँ`,
+        trustedHeading: `श्याम पैकर्स एंड मूवर्स – भरोसेमंद ${p.label}`,
+        trustedBody:
+          "मकरौनी, सागर में स्थित हमारी टीम तजर्बेकार स्टाफ, क्वालिटी पैकिंग मटीरियल और अच्छी गाड़ियों के साथ आपका सामान सुरक्षित ले जाती है। साफ कीमत और समय पर डिलीवरी के लिए हम सागर और आसपास के परिवारों और दुकानदारों की पसंद हैं।",
+        trustedCall: `फ्री कोट के लिए अभी कॉल करें ${site.phones[0].display} पर, या अपनी ज़रूरत बताने के लिए व्हाट्सएप पर मैसेज करें।`,
+        howItWorks: "प्रक्रिया",
+        processTitle: "आसान 4 स्टेप",
+        faqEyebrow: "सवाल-जवाब",
+        faqTitle: `${p.label} – अक्सर पूछे जाने वाले सवाल`,
+        exploreTitle: "श्याम पैकर्स एंड मूवर्स और भी देखें",
+        bookHeading: `${p.label} बुक करें – आज ही कॉल करें`,
+        bookSub: "फ्री कोट · साफ कीमत · कॉल या व्हाट्सएप",
+        readyCall: "सामान सराना है? श्याम पैकर्स एंड मूवर्स को कॉल करें",
+        whatsapp: "व्हाट्सएप पर मैसेज करें",
+        waMsg: `नमस्ते श्याम पैकर्स एंड मूवर्स, मुझे ${p.label} के लिए कोट चाहिए।`,
+      }
+    : {
+        quickAnswer: "Quick Answer",
+        subtitle: `${site.name} · Makronia, Sagar`,
+        whatYouGet: "What You Get",
+        whyChoose: `${p.label} — Why Choose Shyam`,
+        trustedHeading: `Trusted ${p.label.toLowerCase()} by Shyam Packers and Movers`,
+        trustedBody:
+          "Based in Makronia, Sagar, we deliver professional services with trained staff, quality packing material and well-maintained vehicles. Our transparent pricing and careful handling make us the preferred choice for families and businesses across Sagar, Madhya Pradesh.",
+        trustedCall: `Call ${site.phones[0].display} for a free quote or WhatsApp us to discuss your requirement.`,
+        howItWorks: "How It Works",
+        processTitle: "Simple 4-Step Process",
+        faqEyebrow: "FAQ",
+        faqTitle: `${p.label} — Frequently Asked Questions`,
+        exploreTitle: "Explore More from Shyam Packers and Movers",
+        bookHeading: `Book ${p.label.toLowerCase()} today`,
+        bookSub: "Free quote · clear pricing · call or WhatsApp",
+        readyCall: "Ready to move? Call Shyam Packers and Movers",
+        whatsapp: "WhatsApp Us",
+        waMsg: `Hello Shyam Packers and Movers, I need a quote for ${p.label.toLowerCase()}.`,
+      };
 
   return (
     <>
@@ -68,21 +118,21 @@ export default function Page({ params }: { params: { slug: string } }) {
             <div>
               <h1 className="gold-text text-3xl font-black leading-tight sm:text-5xl">{p.h1}</h1>
               <p className="mt-1 text-sm font-semibold uppercase tracking-wider text-white/70">
-                {site.name} · Makronia, Sagar
+                {t.subtitle}
               </p>
             </div>
           </div>
 
           <div className="mt-5 max-w-3xl space-y-3 text-base text-white/85 sm:text-lg">
-            {p.intro.map((t) => (
-              <p key={t}>{t}</p>
+            {p.intro.map((text) => (
+              <p key={text}>{text}</p>
             ))}
           </div>
 
           {/* AEO/GEO direct-answer block: concise, self-contained, easy for AI and featured snippets to lift */}
           {p.answer && (
             <div className="mt-5 max-w-3xl rounded-2xl border border-gold/40 bg-white/[0.06] p-5 shadow-[0_0_30px_rgba(255,200,61,0.08)]">
-              <p className="text-xs font-black uppercase tracking-wider text-gold">Quick Answer</p>
+              <p className="text-xs font-black uppercase tracking-wider text-gold">{t.quickAnswer}</p>
               <p className="mt-1.5 text-base text-white/90">{p.answer}</p>
             </div>
           )}
@@ -103,13 +153,13 @@ export default function Page({ params }: { params: { slug: string } }) {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <CallButton pulse className="w-full sm:w-auto" />
             <a
-              href={waHref(`Hello Shyam Packers and Movers, I need a quote for ${p.label.toLowerCase()}.`)}
+              href={waHref(t.waMsg)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gold/50 px-6 py-4 text-lg font-bold hover:bg-white/10 sm:w-auto"
             >
               <MessageCircle className="h-5 w-5 text-[#25D366]" aria-hidden="true" />
-              WhatsApp Us
+              {t.whatsapp}
             </a>
           </div>
         </div>
@@ -118,7 +168,7 @@ export default function Page({ params }: { params: { slug: string } }) {
 
       <section aria-labelledby="highlights-title" className="px-4 py-12">
         <div className="mx-auto max-w-6xl">
-          <SectionHeading eyebrow="What You Get" id="highlights-title" title={`${p.label} — Why Choose Shyam`} />
+          <SectionHeading eyebrow={t.whatYouGet} id="highlights-title" title={t.whyChoose} />
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {p.highlights.map((h) => (
               <li key={h.title} className="glass rounded-2xl p-5">
@@ -134,7 +184,7 @@ export default function Page({ params }: { params: { slug: string } }) {
             <div className="overflow-hidden rounded-2xl border border-gold/30 shadow-lg">
               <Image
                 src={p.image}
-                alt={`${p.label} service in Sagar by Shyam Packers and Movers – ${p.imageAlt}`}
+                alt={`${p.label} – ${p.imageAlt}`}
                 width={600}
                 height={400}
                 sizes="(min-width:1024px) 50vw, 100vw"
@@ -142,29 +192,30 @@ export default function Page({ params }: { params: { slug: string } }) {
               />
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-white">Trusted {p.label.toLowerCase()} by Shyam Packers and Movers</h3>
+              <h3 className="text-2xl font-bold text-white">{t.trustedHeading}</h3>
+              <p className="mt-3 text-white/80">{t.trustedBody}</p>
               <p className="mt-3 text-white/80">
-                Based in Makronia, Sagar, we deliver professional {p.label.toLowerCase()} with
-                trained staff, quality packing material and well-maintained vehicles. Our transparent
-                pricing and careful handling make us the preferred choice for families and businesses
-                across Sagar, Madhya Pradesh.
-              </p>
-              <p className="mt-3 text-white/80">
-                Call <strong className="text-gold">{site.phones[0].display}</strong> for a free quote
-                or WhatsApp us to discuss your {p.label.toLowerCase()} requirement.
+                {isHi ? (
+                  t.trustedCall
+                ) : (
+                  <>
+                    Call <strong className="text-gold">{site.phones[0].display}</strong> for a free quote or
+                    WhatsApp us to discuss your requirement.
+                  </>
+                )}
               </p>
             </div>
           </div>
 
-          <CallPrompt heading={`Book ${p.label.toLowerCase()} today`} sub="Free quote · clear pricing · call or WhatsApp" />
+          <CallPrompt heading={t.bookHeading} sub={t.bookSub} />
         </div>
       </section>
 
       <section aria-labelledby="steps-title" className="px-4 py-12">
         <div className="mx-auto max-w-6xl">
-          <SectionHeading eyebrow="How It Works" id="steps-title" title="Simple 4-Step Process" />
+          <SectionHeading eyebrow={t.howItWorks} id="steps-title" title={t.processTitle} />
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((s, i) => (
+            {processSteps.map((s, i) => (
               <li key={s.title} className="glass relative rounded-2xl p-6 pt-9">
                 <span className="btn-gold absolute -top-5 left-5 grid h-10 w-10 place-items-center rounded-full text-lg font-black">
                   {i + 1}
@@ -179,7 +230,7 @@ export default function Page({ params }: { params: { slug: string } }) {
 
       <section aria-labelledby="faq-title" className="px-4 py-12">
         <div className="mx-auto max-w-6xl">
-          <SectionHeading eyebrow="FAQ" id="faq-title" title={`${p.label} — Frequently Asked Questions`} center />
+          <SectionHeading eyebrow={t.faqEyebrow} id="faq-title" title={t.faqTitle} center />
           <FaqList faqs={p.faqs} />
         </div>
       </section>
@@ -187,7 +238,7 @@ export default function Page({ params }: { params: { slug: string } }) {
       <section aria-labelledby="related-title" className="px-4 pb-16 pt-6">
         <div className="mx-auto max-w-6xl">
           <h2 id="related-title" className="text-xl font-extrabold sm:text-2xl">
-            Explore More from Shyam Packers and Movers
+            {t.exploreTitle}
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2.5">
             {[...related, ...otherGroup].map((x) => (
@@ -201,7 +252,7 @@ export default function Page({ params }: { params: { slug: string } }) {
               </li>
             ))}
           </ul>
-          <CallPrompt heading="Ready to move? Call Shyam Packers and Movers" />
+          <CallPrompt heading={t.readyCall} />
         </div>
       </section>
 
@@ -209,7 +260,7 @@ export default function Page({ params }: { params: { slug: string } }) {
         data={[
           serviceSchema(p),
           breadcrumbSchema([
-            { name: "Home", path: "/" },
+            { name: isHi ? "होम" : "Home", path: "/" },
             { name: parent, path: parentPath },
             { name: p.label, path: `/${p.slug}` },
           ]),

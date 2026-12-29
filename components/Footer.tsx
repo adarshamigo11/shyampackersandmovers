@@ -69,6 +69,7 @@ export default function Footer() {
             <li><Link href="/locations" className="hover:text-gold">All Locations</Link></li>
             <li><Link href="/vehicles" className="hover:text-gold">Trucks on Rent</Link></li>
             <li><Link href="/routes" className="hover:text-gold">Intercity Routes</Link></li>
+            <li><Link href="/hindi" hrefLang="hi" className="hover:text-gold">हिंदी में (Hindi)</Link></li>
             <li><Link href="/about" className="hover:text-gold">About Us</Link></li>
             <li><Link href="/contact" className="hover:text-gold">Contact</Link></li>
           </ul>

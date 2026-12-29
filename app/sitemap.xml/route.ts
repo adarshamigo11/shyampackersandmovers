@@ -7,6 +7,7 @@ const children = [
   "/sitemap-locations.xml",
   "/sitemap-vehicles.xml",
   "/sitemap-routes.xml",
+  "/sitemap-hindi.xml",
 ];
 
 export function GET() {
